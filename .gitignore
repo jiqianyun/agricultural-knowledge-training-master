@@ -1,0 +1,116 @@
+# ============================================================
+# TextProcessing Agent Git 忽略文件
+# ============================================================
+
+# ==================== 环境配置（重要！）====================
+# 包含 API 密钥等敏感信息，绝对不要提交
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+
+# ==================== Python ====================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ==================== 虚拟环境 ====================
+venv/
+ENV/
+env/
+.venv/
+.conda/
+
+# ==================== IDE ====================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+*.sublime-workspace
+*.sublime-project
+
+# ==================== 输出和日志 ====================
+output/
+logs/
+*.log
+*.log.*
+
+# ==================== 数据文件 ====================
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Milvus 本地数据
+milvus.db
+milvus_data/
+
+# ==================== 临时文件 ====================
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# ==================== 模型文件 ====================
+# 本地模型文件通常很大，不应提交
+models/
+*.bin
+*.pt
+*.pth
+*.onnx
+*.safetensors
+
+# HuggingFace 缓存
+.cache/
+
+# ==================== Jupyter ====================
+.ipynb_checkpoints/
+*.ipynb
+
+# ==================== 测试 ====================
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# ==================== 系统文件 ====================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ==================== 安全相关 ====================
+# API 密钥文件
+*.key
+*.pem
+*.crt
+secrets/
+credentials/

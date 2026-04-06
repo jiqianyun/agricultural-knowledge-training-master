@@ -1,0 +1,160 @@
+# ============================================================
+# KGBuilding_agent 配置文件
+# 注意：环境变量 (.env) 中的配置会覆盖此文件中的同名配置
+# ============================================================
+
+# Neo4j 数据库配置
+neo4j:
+  uri: "bolt://localhost:7687"
+  user: "neo4j"
+  password: "your_neo4j_password"
+  database: "neo4j"
+  # 连接池配置
+  max_connection_pool_size: 50
+  connection_timeout: 30  # 秒
+
+# LLM 配置（阿里云 DashScope，兼容 OpenAI 接口）
+llm:
+  model: "qwen-plus-2025-01-25"
+  temperature: 0.1  # [修改建议] 抽取任务建议更低的温度 (0.1) 以获得更严格的 JSON 格式
+  max_tokens: 4096
+  # 请求超时
+  timeout: 60  # 秒
+  # JSON 模式
+  json_mode: true
+
+# 实体关系抽取配置
+extraction:
+  # 最大重试次数（REFLECT 失败后重新 ACT）
+  max_retries: 3
+  # 是否启用 Few-Shot 示例
+  enable_few_shot: true
+  # [修改] Few-Shot 示例数量：改为 3 以覆盖(种植/养殖/农机)三个领域
+  few_shot_count: 3
+  # 单次抽取的最大实体数量（防止 LLM 过度抽取）
+  max_entities_per_chunk: 30
+  # 单次抽取的最大关系数量
+  max_relations_per_chunk: 50
+
+# 实体消歧配置
+entity_resolution:
+  # 是否启用实体消歧
+  enabled: true
+  # 名称相似度阈值（0-1，超过此阈值认为是同一实体）
+  similarity_threshold: 0.85
+  # 同义词缓存大小
+  cache_size: 2000 # [修改建议] 稍微调大缓存，提升批量处理性能
+  # 是否使用 LLM 辅助消歧（对于相似度在 0.7-0.85 之间的情况）
+  llm_assisted: false
+
+# 数据处理配置
+processing:
+  # 批处理大小（每处理多少个 chunk 后保存一次进度）
+  batch_size: 10
+  # 是否保存抽取结果到文件
+  save_results: true
+  # 进度文件名
+  progress_file: "progress.json"
+  # 抽取结果输出文件名
+  extraction_output_file: "extraction_results.jsonl"
+  # 是否跳过无效 chunk
+  skip_invalid_chunks: true
+
+# 标签映射配置（中文标签到英文标签的映射）
+# [修改] 大幅扩充以支持全农业领域
+label_mapping:
+  # --- 种植业 ---
+  作物: "Crop"
+  农作物: "Crop"
+  果树: "FruitTree"
+  品种: "Variety"
+  病害: "Disease"
+  虫害: "Pest"
+  病虫害: "PestDisease"
+  农药: "Pesticide"
+  肥料: "Fertilizer"
+  土壤: "Soil"
+  季节: "Season"
+  症状: "Symptom"
+
+  # --- 畜牧水产业 (新增) ---
+  家畜: "Livestock"
+  畜禽: "Livestock"
+  饲料: "Feed"
+  疫苗: "Vaccine"
+  兽药: "VeterinaryDrug"
+  水产: "Aquaculture"
+  养殖模式: "FarmingMode"
+
+  # --- 农业机械与工程 (新增) ---
+  机械: "Machinery"
+  农机: "Machinery"
+  设备: "Equipment"
+  工具: "Tool"
+  部件: "Component"
+  参数: "Parameter"
+
+  # --- 通用类 ---
+  技术: "Technique"
+  方法: "Method"
+  措施: "Measure"
+  标准: "Standard"
+  政策: "Policy"
+  机构: "Organization"
+  地区: "Region"
+  人物: "Person"
+  时间: "TimePeriod"
+  指标: "Indicator"
+
+# 关系类型映射（中文到英文）
+# [修改] 增加非种植业关系
+relation_mapping:
+  # --- 通用/种植 ---
+  防治: "TREATS"
+  治疗: "TREATS"
+  适用于: "APPLIED_TO"
+  用于: "USED_FOR"
+  种植于: "GROWN_IN"
+  生长于: "GROWN_IN"
+  属于: "BELONGS_TO"
+  包含: "CONTAINS"
+  导致: "CAUSES"
+  引起: "CAUSES"
+  具有: "HAS"
+  表现为: "HAS_SYMPTOM"
+  症状为: "HAS_SYMPTOM"
+  位于: "LOCATED_IN"
+  产于: "PRODUCED_IN"
+  需要: "REQUIRES"
+  推荐: "RECOMMENDS"
+  替代: "REPLACES"
+  影响: "AFFECTS"
+  提高: "IMPROVES"
+  降低: "REDUCES"
+
+  # --- 养殖/农机 (新增) ---
+  饲喂: "FED_TO"
+  接种: "VACCINATED_WITH"
+  搭载: "EQUIPPED_ON"
+  操作: "OPERATES"
+  维护: "MAINTAINS"
+
+# 日志配置
+logging:
+  # 日志级别：DEBUG, INFO, WARNING, ERROR
+  level: "INFO"
+  # 日志格式
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}"
+  # 日志文件轮转
+  rotation: "10 MB"
+  # 日志保留时间
+  retention: "7 days"
+  # 是否输出到控制台
+  console_output: true
+
+# 路径配置（相对于 KGBuilding_agent 目录）
+paths:
+  input: "../TextProcessing_agent/output/"
+  output: "./output/"
+  logs: "./logs/"
+  config: "./config/"
