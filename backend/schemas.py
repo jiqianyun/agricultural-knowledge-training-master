@@ -300,32 +300,6 @@ class SyncProfileRequest(BaseModel):
     results: List[TrainingResultItem] = Field(default_factory=list)
 
 
-class WrongQuestionItem(BaseModel):
-    id: int
-    farmer_id: str
-    session_id: str
-    question_index: int
-    category: Optional[str] = None
-    question_type: Optional[str] = None
-    stem: str
-    options: Optional[Any] = None
-    correct_answer: str
-    user_answer: Optional[str] = None
-    analysis: Optional[str] = None
-    knowledge_point: Optional[str] = None
-    created_at: Optional[datetime] = None
-
-    class Config:
-        from_attributes = True
-
-
-class WrongQuestionListResponse(BaseModel):
-    total: int
-    page: int
-    page_size: int
-    data: List[WrongQuestionItem] = Field(default_factory=list)
-
-
 # ═══════════════════════════════════════════════════════════
 #  农业课程
 # ═══════════════════════════════════════════════════════════
