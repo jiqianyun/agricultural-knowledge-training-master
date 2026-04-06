@@ -1,238 +1,119 @@
 # 🌾 智能农业知识个性化服务系统
 
-本项目是一个面向农业知识服务的全链路系统，覆盖：
+本项目面向农业知识服务场景，整合了 **FastAPI 后端、Streamlit 前端、PostgreSQL 数据库、Alembic 迁移、RAG/Agent 能力**，并围绕“农户即用户”的统一数据模型，提供登录注册、权限控制、农户管理、农业课程、知识问答与题目训练等功能。
 
-- 数据采集与清洗（Crawler + TextProcessing）
-- 知识结构化（KG Building）
-- 农户画像与个性化问答/训练（RAG + Quiz + Grading）
-- 基于 `FastAPI + PostgreSQL + JWT + RBAC` 的权限化应用层
-- 基于 `Streamlit` 的可视化前端交互
+## 一、项目定位
 
----
+- **业务目标**：为农户提供个性化农业知识服务、课程学习与训练反馈。
+- **核心设计**：将用户账号与农户基础信息统一落在 `farmer_basic` 表中，登录、注册、个人中心、训练画像均围绕同一份数据展开。
+- **权限体系**：采用 JWT + RBAC。
+  - `user`：普通农户，仅能查看/修改自己的农户信息、学习课程、参与知识训练。
+  - `admin`：管理员，拥有农户管理、课程管理、知识训练管理等完整权限。
 
-## 1. 主要能力
+## 二、系统能力
 
-- **农业知识问答**：融合向量检索（Milvus）与图谱检索（Neo4j）输出个性化答案。
-- **智能题目训练**：按农户画像薄弱点生成训练题并支持 AI 语义批改。
-- **账号与权限控制**：支持登录/注册、JWT 鉴权、基于角色的菜单与接口权限（RBAC）。
-- **统一用户模型**：用户账号信息与农户基础信息统一落在 `farmer_basic` 表。
+1. **登录 / 注册**：支持普通用户与管理员注册，管理员注册需邀请码。
+2. **农户管理**：管理员可对农户信息进行增删改查、分页、搜索、软删除。
+3. **个人中心**：普通用户只能看到并修改自己的农户信息，首次登录需补全资料。
+4. **农业课程**：普通用户可观看网课视频；管理员可维护课程与上传视频。
+5. **知识问答 / 训练**：接入后端 Agent 能力，支持个性化问答、出题、批改与错题集。
+6. **知识构建链路**：支持爬虫、文本清洗、知识图谱构建、向量检索与 RAG 服务。
 
----
+## 三、技术栈
 
-## 2. 目录结构（关键部分）
+- **前端**：Streamlit
+- **后端**：FastAPI
+- **数据库**：PostgreSQL
+- **迁移**：Alembic
+- **认证**：JWT、密码哈希、RBAC
+- **智能能力**：RAG、LangChain / LangGraph、向量检索、知识图谱
+- **LLM**：兼容 OpenAI 接口的模型服务（如 Qwen 系列）
+
+## 四、目录概览
 
 ```text
 agricultural-knowledge-training-master/
-├── app/
-│   ├── Crawler_agent/          # 爬取农业数据
-│   ├── TextProcessing_agent/   # 文本清洗、分块、向量化
-│   ├── KGBuilding_agent/       # 知识图谱构建
-│   ├── FarmerProfile/          # 农户画像相关
-│   └── RAG_agent/              # QA / Quiz / Grading Agent
-├── backend/
-│   ├── main.py                 # FastAPI 入口
-│   ├── models.py               # ORM 模型
-│   ├── security.py             # JWT / 密码哈希 / 权限依赖
-│   └── routers/
-│       ├── auth.py             # 登录注册 + 用户管理 API
-│       ├── farmer.py           # 农户信息 API（含本人资料接口）
-│       ├── chat.py             # 问答 API
-│       └── quiz.py             # 出题/批改 API
-├── web/
-│   ├── app.py                  # Streamlit 入口 + 动态菜单
-│   ├── pages/login.py          # 登录页
-│   ├── pages/register.py       # 注册页
-│   ├── pages/farmer_management.py
-│   └── pages/user_admin.py     # 管理员用户管理页
-├── alembic/
-│   ├── env.py
-│   └── versions/
-│       └── 20260315_01_migrate_farmer_basic_auth_schema.py
-├── alembic.ini
-└── requirements.txt
+├── backend/                 # FastAPI 后端：接口、模型、认证、路由
+├── web/                     # Streamlit 前端：页面、布局、菜单、交互
+├── app/                     # 爬虫、文本处理、知识图谱、RAG、画像等 Agent 模块
+├── alembic/                 # 数据库迁移脚本
+├── alembic.ini              # Alembic 配置
+├── requirements.txt         # Python 依赖
+└── README.md                # 项目总说明
 ```
 
----
+## 五、推荐启动顺序
 
-## 3. 技术栈
-
-- **后端**：FastAPI、SQLAlchemy、PostgreSQL、PyJWT、bcrypt
-- **前端**：Streamlit
-- **检索与知识库**：Milvus、Neo4j
-- **智能体框架**：LangChain、LangGraph
-
----
-
-## 4. 环境变量配置（`.env`）
-
-在项目根目录创建 `.env`，至少配置以下内容：
-
-```env
-# --- 运行环境 ---
-ENV_MODE=development
-LOG_LEVEL=INFO
-CORS_ORIGINS=http://localhost:8501,http://127.0.0.1:8501
-
-# --- JWT ---
-JWT_SECRET_KEY=replace-with-your-secret
-JWT_ALGORITHM=HS256
-JWT_EXPIRE_MINUTES=1440
-
-# --- LLM / Embedding ---
-LLM_API_KEY=sk-xxxx
-LLM_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
-LLM_MODEL_NAME=qwen-plus
-EMBEDDING_API_KEY=sk-xxxx
-EMBEDDING_MODEL_NAME=text-embedding-v3
-
-# --- PostgreSQL ---
-PG_HOST=localhost
-PG_PORT=5432
-PG_NAME=agri_training
-PG_USER=postgres
-PG_PASSWORD=your_password
-
-# --- Milvus ---
-MILVUS_HOST=localhost
-MILVUS_PORT=19530
-MILVUS_COLLECTION=agri_knowledge
-
-# --- Neo4j ---
-NEO4J_URI=bolt://localhost:7687
-NEO4J_DB=neo4j
-```
-
----
-
-## 5. 一键上手（推荐顺序）
-
-### 5.1 安装依赖
+### 1）安装依赖
 
 ```powershell
 cd D:\Code\pycharm\agricultural-knowledge-training-master
 pip install -r requirements.txt
-playwright install chromium
 ```
 
-### 5.2 执行数据库迁移（必须）
+### 2）配置环境变量
+
+在项目根目录创建 `.env`，至少配置数据库、JWT、LLM 等信息。
+
+### 3）执行数据库迁移
 
 ```powershell
 cd D:\Code\pycharm\agricultural-knowledge-training-master
 alembic -c alembic.ini upgrade head
 ```
 
-### 5.3 启动后端
+### 4）启动后端
 
 ```powershell
 cd D:\Code\pycharm\agricultural-knowledge-training-master
 uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-### 5.4 启动前端
+### 5）启动前端
 
 ```powershell
 cd D:\Code\pycharm\agricultural-knowledge-training-master\web
-streamlit run app.py --server.port 8501
+streamlit run app.py
 ```
 
----
+## 六、数据库与迁移说明
 
-## 6. 鉴权与 RBAC 说明
-
-### 6.1 登录注册
-
-- 注册接口：`POST /api/auth/register`
-- 登录接口：`POST /api/auth/login`
-- 当前用户信息：`GET /api/auth/me`
-- 登录成功后前端在 `session_state` 保存 `access_token`，请求时自动附带 `Authorization: Bearer <token>`。
-
-### 6.2 角色与权限
-
-- `user`（普通用户）
-  - 仅可查看/修改自己的农户资料（`/api/farmer/me`、`/api/farmer/me/profile`）
-  - 不可访问“用户管理”
-  - 首次登录若 `profile_completed=false`，前端仅开放“个人中心”页面
-- `admin`（管理员）
-  - 可访问全部菜单
-  - 可进行用户管理（分页、搜索、创建、编辑、软删除）
-  - 可执行农户信息增删改查
-
-### 6.3 管理员邀请码
-
-- 管理员注册需要邀请码：`AGRI-ADMIN-2024`
-
----
-
-## 7. 数据库迁移说明
-
-当前版本包含 Alembic 迁移脚本：
+当前项目采用统一的农户主表设计，用户登录、注册、手机号、密码、名称等信息都在同一套农户数据中维护。对应的迁移脚本位于：
 
 - `alembic/versions/20260315_01_migrate_farmer_basic_auth_schema.py`
-
-该迁移会将 `farmer_basic` 升级到统一账号模型，新增：
-
-- `username`, `phone`, `password_hash`
-- `role`, `is_deleted`, `profile_completed`
-- `created_at`, `updated_at`
-
-并执行历史数据回填与索引创建。
+- `alembic/versions/20260406_01_add_course_video_tables.py`
 
 常用命令：
 
 ```powershell
-cd D:\Code\pycharm\agricultural-knowledge-training-master
 alembic -c alembic.ini history
 alembic -c alembic.ini current
 alembic -c alembic.ini upgrade head
 alembic -c alembic.ini downgrade -1
 ```
 
----
+## 七、权限与菜单逻辑
 
-## 8. 知识库构建流程（可选）
+- **普通用户**
+  - 登录后可见：农业知识问答、农业课程、知识训练、个人中心
+  - 仅能访问自己的农户信息与错题集
+  - 不可访问用户管理 / 农户管理
+- **管理员**
+  - 登录后可见：农户管理、课程管理、知识训练管理、系统功能等
+  - 可查看全部农户、课程与训练数据
+  - 可进行增删改查与软删除
 
-如果你要从零构建知识库，按以下顺序执行：
+## 八、常见问题
 
-```powershell
-cd D:\Code\pycharm\agricultural-knowledge-training-master
-python app\Crawler_agent\agent_core.py --topic "水稻病虫害" --target 50
-python app\TextProcessing_agent\main.py -i .\app\Crawler_agent\output\articles.jsonl
-python app\KGBuilding_agent\executor.py --input .\app\TextProcessing_agent\output\chunks.jsonl
-```
+### 1. 登录后跳转报错
+请确认 `Streamlit` 的页面跳转使用的是相对 `web/` 目录的正确页面路径，统一从主入口切换。
 
----
+### 2. 数据迁移失败
+先检查 PostgreSQL 连接、`alembic.ini` 配置和历史数据唯一约束是否冲突。
 
-## 9. 常见问题
+### 3. 课程或问答不可用
+确认后端服务已启动，且前端配置的 API 地址正确。
 
-### 9.1 登录 401 / 无法鉴权
+## 九、许可证
 
-- 检查后端是否启动在 `http://localhost:8000`
-- 检查前端是否已登录并持有 `access_token`
-- 检查 `JWT_SECRET_KEY` 是否一致
-
-### 9.2 403 权限不足
-
-- 普通用户访问了管理员接口或页面
-- 普通用户尝试访问其他农户的数据
-
-### 9.3 迁移失败
-
-- 检查 PostgreSQL 连接配置 `PG_*`
-- 执行 `alembic -c alembic.ini history` 看版本是否可识别
-- 若是历史脏数据导致唯一约束冲突，先清洗 `username/phone`
-
-### 9.4 前端连不上后端
-
-- 检查 `web/utils/api_client.py` 中 `API_BASE`（默认 `http://localhost:8000`）
-- 检查 `CORS_ORIGINS` 配置是否包含前端地址
-
----
-
-## 10. 许可证与说明
-
-本仓库用于学习与研究用途。若用于生产，请务必补充：
-
-- 密钥管理与机密托管
-- 完整审计日志
-- 更严格的密码策略与重置流程
-- 数据备份与迁移回滚预案
+本项目用于学习与演示，可根据需要补充正式许可证。
